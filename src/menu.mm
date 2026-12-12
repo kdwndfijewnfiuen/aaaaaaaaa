@@ -72,8 +72,8 @@
 - (void)onToggle:(UISwitch *)sw {
   const char *key = sw.accessibilityIdentifier.UTF8String;
   if (!key) return;
-  bool ok = ywp_apply_named(key, sw.isOn ? true : false);
-  if (!ok && sw.isOn) sw.on = NO;
+  NSLog(@"[YWP-DIAG] toggle %@ = %@ (patch call disabled)",
+        [NSString stringWithUTF8String:key], sw.isOn ? @"ON" : @"OFF");
 }
 - (void)onClose {
   self.hidden = YES;
@@ -146,7 +146,7 @@ __attribute__((constructor))
 static void ywp_mod_entry(void) {
   dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)),
                  dispatch_get_main_queue(), ^{
-    ywp_patch_init();
+    NSLog(@"[YWP-DIAG] UI-only diagnostic build started");
     [YwpModMenu install];
   });
 }
