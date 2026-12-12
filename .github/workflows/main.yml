@@ -1,0 +1,29 @@
+name: build-dylib
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          set -euo pipefail
+          find . -maxdepth 4 -type f | head -n 100
+          SRC="$(dirname "$(find . -name patch.cpp | head -n1)")"
+          mkdir -p build
+          SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun clang++ -shared -fobjc-arc -std=c++17 \
+            -target arm64-apple-ios14.0 \
+            -isysroot "$SDK" \
+            -framework Foundation -framework UIKit -framework CoreGraphics \
+            -I"$SRC" -O2 \
+            -o build/ywp_mod.dylib \
+            "$SRC/patch.cpp" "$SRC/menu.mm"
+          file build/ywp_mod.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ywp_mod_dylib
+          path: build/ywp_mod.dylib
