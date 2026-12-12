@@ -26,7 +26,7 @@ jobs:
           xcrun clang++ -shared -fobjc-arc -std=c++17 \
             -target arm64-apple-ios14.0 \
             -isysroot "$SDK" \
-            -framework Foundation -framework UIKit \
+           -framework Foundation -framework UIKit -framework CoreGraphics /
             -I"$SRC_DIR" \
             -O2 \
             -o build/ywp_mod.dylib \
