@@ -1,0 +1,40 @@
+name: build-dylib
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Locate sources and build
+        run: |
+          set -euo pipefail
+          find . -maxdepth 4 -type f | head -n 200
+          PATCH="$(find . -name 'patch.cpp' -type f | head -n 1 || true)"
+          if [ -z "$PATCH" ]; then
+            echo "ERROR: patch.cpp not found"
+            exit 1
+          fi
+          SRC_DIR="$(dirname "$PATCH")"
+          MENU="$SRC_DIR/menu.mm"
+          test -f "$MENU"
+          mkdir -p build
+          SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun clang++ -shared -fobjc-arc -std=c++17 \
+            -target arm64-apple-ios14.0 \
+            -isysroot "$SDK" \
+           -framework Foundation -framework UIKit -framework CoreGraphics /
+            -I"$SRC_DIR" \
+            -O2 \
+            -o build/ywp_mod.dylib \
+            "$SRC_DIR/patch.cpp" "$SRC_DIR/menu.mm"
+          file build/ywp_mod.dylib
+          ls -la build/ywp_mod.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ywp_mod_dylib
+          path: build/ywp_mod.dylib
