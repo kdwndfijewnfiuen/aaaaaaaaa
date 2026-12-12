@@ -31,3 +31,4 @@ constexpr uint64_t Fever         = 0x106AC98;
 constexpr uint64_t Bonus         = 0x17B4F08;
 } // namespace off
 } // namespace ywp
+
